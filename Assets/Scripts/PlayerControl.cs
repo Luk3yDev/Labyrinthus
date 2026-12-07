@@ -12,6 +12,7 @@ public class PlayerControl : MonoBehaviour
     [SerializeField] int yResolution;
     [SerializeField] float fieldOfView = 70f;
     [SerializeField] float viewDistance = 5f;
+    [SerializeField] float playerRadius = 0.5f;
     [SerializeField] RenderTexture screen;
     float fieldOfViewRad;
     float startAngle;
@@ -68,20 +69,31 @@ public class PlayerControl : MonoBehaviour
             float invDistance = 1 - (distance / viewDistance);
 
             Color color = new Color(invDistance, invDistance, invDistance, 1);
+            Vector3Int tilePosHit = mazeTilemap.WorldToCell(hit.point + new Vector2(dirX, dirY) * 0.0002f);
+
+            if (mazeTilemap.GetTile(tilePosHit) != null)
+                color *= mazeTilemap.GetColor(tilePosHit);
+
+            if (Vector3.Dot(hit.normal, Vector3.up) > 0.99f)
+                color *= 0.6f;
+            if (Vector3.Dot(hit.normal, Vector3.down) > 0.99f)
+                color *= 0.6f;
 
             Debug.DrawRay(transform.position, new Vector2(dirX, dirY) * distance, color, 0.01f);
 
             for (int y = 0; y < screenTexture.height; y++)
             {
+                screenTexture.SetPixel(resolution - 1 - i, y, color);
+
+                // Debug Standard 2D Raycast
+                /*
                 float height = screenTexture.height / (distance * 0.1f);
                 if (y < (screenTexture.height - height) / 2f || y > (screenTexture.height + height) / 2f)
                 {
-                    screenTexture.SetPixel(i, y, Color.black);
+                    screenTexture.SetPixel(resolution - 1 - i, y, Color.black);
                 }
-                else
-                {
-                    screenTexture.SetPixel(i, y, color);
-                }
+                */
+                
             }
         }
         screenTexture.Apply();
@@ -92,7 +104,7 @@ public class PlayerControl : MonoBehaviour
     {
         bool canIGoThere = false;
 
-        if (!Physics2D.OverlapCircle(positionToGoTo, 0.2f))
+        if (!Physics2D.OverlapCircle(positionToGoTo, playerRadius))
         {
             canIGoThere = true;
         }
