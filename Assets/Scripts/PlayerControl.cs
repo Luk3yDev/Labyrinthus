@@ -13,11 +13,13 @@ public class PlayerControl : MonoBehaviour
     [SerializeField] float fieldOfView = 70f;
     [SerializeField] float viewDistance = 5f;
     [SerializeField] float playerRadius = 0.5f;
+    public float theEvilThreshold = 0.0005f;
     [SerializeField] RenderTexture screen;
     float fieldOfViewRad;
     float startAngle;
     float viewAngleRad;
     Texture2D screenTexture;
+    bool renderIn2D = false;
 
     private void Awake()
     {
@@ -42,6 +44,19 @@ public class PlayerControl : MonoBehaviour
         {
             transform.position -= transform.right * speed * Time.deltaTime;
         }
+        if (Keyboard.current.aKey.isPressed &&
+            CollisionCheck(transform.position + transform.up * speed * Time.deltaTime))
+        {
+            transform.position += transform.up * speed * Time.deltaTime;
+        }
+        if (Keyboard.current.dKey.isPressed &&
+            CollisionCheck(transform.position - transform.up * speed * Time.deltaTime))
+        {
+            transform.position -= transform.up * speed * Time.deltaTime;
+        }
+
+        if (Keyboard.current.rKey.wasPressedThisFrame)
+            renderIn2D = !renderIn2D;
 
         float rotationVector = Mouse.current.delta.x.value;
         transform.Rotate(Vector3.forward * rotationVector * turnSpeed * Time.deltaTime);
@@ -66,10 +81,12 @@ public class PlayerControl : MonoBehaviour
             {
                 distance = hit.distance;
             }
+
             float invDistance = 1 - (distance / viewDistance);
 
             Color color = new Color(invDistance, invDistance, invDistance, 1);
-            Vector3Int tilePosHit = mazeTilemap.WorldToCell(hit.point + new Vector2(dirX, dirY) * 0.0002f);
+            // apply the evil threshold to step the ray slighty more, to get the color of the tile
+            Vector3Int tilePosHit = mazeTilemap.WorldToCell(hit.point + new Vector2(dirX, dirY) * theEvilThreshold);
 
             if (mazeTilemap.GetTile(tilePosHit) != null)
                 color *= mazeTilemap.GetColor(tilePosHit);
@@ -81,19 +98,22 @@ public class PlayerControl : MonoBehaviour
 
             Debug.DrawRay(transform.position, new Vector2(dirX, dirY) * distance, color, 0.01f);
 
+            if (renderIn2D)
+                distance *= Mathf.Cos(currentAngle - viewAngleRad);
+
             for (int y = 0; y < screenTexture.height; y++)
             {
                 screenTexture.SetPixel(resolution - 1 - i, y, color);
 
                 // Debug Standard 2D Raycast
-                /*
-                float height = screenTexture.height / (distance * 0.1f);
-                if (y < (screenTexture.height - height) / 2f || y > (screenTexture.height + height) / 2f)
+                if (renderIn2D)
                 {
-                    screenTexture.SetPixel(resolution - 1 - i, y, Color.black);
+                    float height = screenTexture.height / (distance * 0.1f);
+                    if (y < (screenTexture.height - height) / 2f || y > (screenTexture.height + height) / 2f)
+                    {
+                        screenTexture.SetPixel(resolution - 1 - i, y, Color.black);
+                    }
                 }
-                */
-                
             }
         }
         screenTexture.Apply();
