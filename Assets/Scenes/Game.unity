@@ -14446,8 +14446,8 @@ MonoBehaviour:
   turnSpeed: -12
   mazeTilemap: {fileID: 213804757}
   resolution: 320
-  yResolution: 180
-  fieldOfView: 70
+  yResolution: 1
+  fieldOfView: 75
   viewDistance: 20
   playerRadius: 0.4
   theEvilThreshold: 0.0005

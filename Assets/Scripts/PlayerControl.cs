@@ -59,7 +59,7 @@ public class PlayerControl : MonoBehaviour
             renderIn2D = !renderIn2D;
 
         float rotationVector = Mouse.current.delta.x.value;
-        transform.Rotate(Vector3.forward * rotationVector * turnSpeed * Time.deltaTime);
+        transform.Rotate(Vector3.forward * rotationVector * turnSpeed);
         viewAngleRad = transform.eulerAngles.z * Mathf.Deg2Rad;
 
         startAngle = viewAngleRad - (fieldOfViewRad / 2f);
