@@ -14442,11 +14442,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 69a256cbe818df240a281cf4a4500c3d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerControl
-  speed: 5
-  turnSpeed: -12
+  speed: 6
+  turnSpeed: -0.2
   mazeTilemap: {fileID: 213804757}
   resolution: 320
-  yResolution: 1
+  yResolution: 90
   fieldOfView: 75
   viewDistance: 20
   playerRadius: 0.4
