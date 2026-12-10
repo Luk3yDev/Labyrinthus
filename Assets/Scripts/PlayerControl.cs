@@ -32,6 +32,16 @@ public class PlayerControl : MonoBehaviour
         Cursor.lockState = CursorLockMode.Locked;
     }
 
+    ContactFilter2D contactFilter;
+    private void Start()
+    {
+        contactFilter = new ContactFilter2D
+        {
+            useTriggers = false,
+            layerMask = LayerMask.GetMask("Wall")
+        };
+    }
+
     void Update()
     {
         if (Keyboard.current.wKey.isPressed && 
@@ -74,7 +84,8 @@ public class PlayerControl : MonoBehaviour
 
             RaycastHit2D hit = Physics2D.Raycast(transform.position, 
                 new Vector2(dirX, dirY), 
-                viewDistance);
+                viewDistance,
+                contactFilter.layerMask);
 
             float distance = viewDistance;
             if (hit.collider != null)
@@ -124,7 +135,7 @@ public class PlayerControl : MonoBehaviour
     {
         bool canIGoThere = false;
 
-        if (!Physics2D.OverlapCircle(positionToGoTo, playerRadius))
+        if (!Physics2D.OverlapCircle(positionToGoTo, playerRadius, contactFilter.layerMask))
         {
             canIGoThere = true;
         }
